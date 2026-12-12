@@ -1,16 +1,18 @@
 /* =========================================
    けいさんカード Service Worker (sw.js)
-   バージョン: v1.0.0
+   バージョン: v1.1.0
    ========================================= */
 
-const CACHE_NAME = 'keisan-card-v1';
+const CACHE_NAME = 'keisan-card-v2';
 
 // オフライン時に必須となるローカルリソース
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.PNG'
+  './math-icon-180.png',
+  './math-icon-192.png',
+  './math-icon-512.png'
 ];
 
 // 1. インストール処理（必須ファイルをプリキャッシュ）

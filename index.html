@@ -9,8 +9,9 @@
   <meta name="theme-color" content="#f7f7f7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="icon.PNG">
+  <link rel="apple-touch-icon" href="math-icon-180.png" sizes="180x180">
 
+  <link rel="icon" type="image/png" sizes="192x192" href="math-icon-192.png">
   <!-- Google Material Symbols の読み込み -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
 
@@ -32,10 +33,11 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      height: 100vh;
+      min-height: 100vh;
+      min-height: 100svh;
       justify-content: center;
       align-items: center;
-      overflow: hidden;
+      padding-block: 8px;
       user-select: none;
     }
     h1 { 
@@ -245,16 +247,24 @@
     .maru-mark.show, .batsu-mark.show { opacity: 0.85; }
 
     .choices-container {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
-      width: 95%; max-width: 340px; margin-bottom: 15px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      width: calc(100% - 24px); max-width: 340px; margin-bottom: 15px;
     }
     .choice-btn {
       font-family: inherit; background-color: #0072B2; color: white;
       font-weight: bold; border: none; border-radius: 12px; cursor: pointer;
       box-shadow: 0 4px 6px rgba(0,0,0,0.15); touch-action: manipulation;
       display: flex; justify-content: center; align-items: center;
-      height: 56px; font-size: 1.8rem;
+      height: clamp(60px, 10svh, 76px); font-size: 2.15rem;
       transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .choice-btn:last-child { grid-column: 2; }
+    .choice-btn:focus-visible { outline: 3px solid #222; outline-offset: 2px; }
+    @media (max-height: 620px) {
+      .top-bar { margin-bottom: 10px; }
+      .flashcard { height: 110px; margin-bottom: 14px; }
+      .question { font-size: 3rem; }
+      .choices-container { gap: 8px; }
     }
     .choice-btn:active { transform: scale(0.93); }
     .choice-btn.wrong { background-color: #cccccc; color: #777777; box-shadow: none; }
@@ -373,7 +383,7 @@
   <div id="play-screen" class="screen">
     <div class="top-bar">
       <!-- 1年生にも直感的に伝わる arrow_back アイコン -->
-      <button class="back-btn" onclick="goToStart()" aria-label="もどる">arrow_back</button>
+      <button class="back-btn" onclick="goToStart()" aria-label="もどる"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m0 0 7-7m-7 7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="timer-display"><span id="current-time">00:00</span></div>
       <div class="progress"><span id="current-q">1</span> / <span id="total-q">45</span></div>
     </div>

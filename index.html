@@ -247,28 +247,32 @@
     .maru-mark.show, .batsu-mark.show { opacity: 0.85; }
 
     .choices-container {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      --choice-gap: 10px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--choice-gap);
       width: calc(100% - 24px); max-width: 340px; margin-bottom: 15px;
     }
     .choice-btn {
-      font-family: inherit; background-color: #0072B2; color: white;
-      font-weight: bold; border: none; border-radius: 12px; cursor: pointer;
+      font-family: inherit; background-color: #ffffff; color: #222222;
+      font-weight: bold; border: 2px solid #87939f; border-radius: 12px; cursor: pointer;
       box-shadow: 0 4px 6px rgba(0,0,0,0.15); touch-action: manipulation;
       display: flex; justify-content: center; align-items: center;
       height: clamp(60px, 10svh, 76px); font-size: 2.15rem;
       transition: background-color 0.15s ease, transform 0.1s ease;
     }
-    .choice-btn:last-child { grid-column: 2; }
+    .choice-btn:first-child {
+      grid-column: 1 / -1; justify-self: center;
+      width: calc((100% - 2 * var(--choice-gap)) / 3);
+    }
     .choice-btn:focus-visible { outline: 3px solid #222; outline-offset: 2px; }
     @media (max-height: 620px) {
       .top-bar { margin-bottom: 10px; }
       .flashcard { height: 110px; margin-bottom: 14px; }
       .question { font-size: 3rem; }
-      .choices-container { gap: 8px; }
+      .choices-container { --choice-gap: 8px; }
     }
     .choice-btn:active { transform: scale(0.93); }
-    .choice-btn.wrong { background-color: #cccccc; color: #777777; box-shadow: none; }
-    .choice-btn.correct { background-color: #D55E00; }
+    .choice-btn.wrong { background-color: #cccccc; color: #555555; box-shadow: none; }
+    .choice-btn.correct { background-color: #A94300; border-color: #A94300; color: #ffffff; }
 
     /* =========================================
        ボタン共通・結果画面・アニメーション
@@ -681,10 +685,12 @@
       const container = document.getElementById('choices-container');
       container.innerHTML = ''; 
 
-      let startNum = (q.ans >= 11) ? 11 : 1;
+      const startNum = (q.ans >= 11) ? 11 : 1;
+      // テンキー順。10（または20）は上段中央、いちばん小さい3つは下段。
+      const offsets = [9, 6, 7, 8, 3, 4, 5, 0, 1, 2];
 
-      for (let i = 0; i < 10; i++) {
-        const num = startNum + i;
+      for (const offset of offsets) {
+        const num = startNum + offset;
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
         btn.innerText = num;

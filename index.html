@@ -240,22 +240,11 @@
       font-size: 3.8rem; letter-spacing: 4px; color: #222222; z-index: 2;
     }
     
-    .maru-mark {
-      position: absolute; left: 50%; top: 50%; width: 144px; height: 144px;
-      box-sizing: border-box; border: 11px solid #d12638; border-radius: 50%;
-      font-size: 0; opacity: 0; pointer-events: none; z-index: 1;
-      transform: translate(-50%, -50%) scale(0.85);
-      transition: opacity 0.12s ease-out, transform 0.12s ease-out;
-    }
-    .maru-mark.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    .flashcard:has(.maru-mark.show) .question {
-      text-shadow: -2px 0 white, 2px 0 white, 0 -2px white, 0 2px white;
-    }
-    .batsu-mark {
+    .maru-mark, .batsu-mark {
       font-family: inherit; position: absolute; font-size: 8rem; opacity: 0;
       pointer-events: none; transition: opacity 0.2s ease-in-out; z-index: 3;
     }
-    .batsu-mark.show { opacity: 0.85; }
+    .maru-mark.show, .batsu-mark.show { opacity: 0.85; }
 
     .choices-container {
       --choice-gap: 10px;
@@ -283,7 +272,6 @@
     @media (max-height: 620px) {
       .top-bar { margin-bottom: 10px; }
       .flashcard { height: 110px; margin-bottom: 14px; }
-      .maru-mark { width: 116px; height: 116px; border-width: 10px; }
       .question { font-size: 3rem; }
       .choices-container { --choice-gap: 8px; }
     }
@@ -291,8 +279,7 @@
       background-color: #bde1f2; transform: translateY(4px); box-shadow: 0 1px 0 #5a839a;
     }
     @media (prefers-reduced-motion: reduce) {
-      .choice-btn, .maru-mark { transition: none; }
-      .maru-mark { transform: translate(-50%, -50%) scale(1); }
+      .choice-btn, .maru-mark, .batsu-mark { transition: none; }
       .choice-btn:not(:disabled):active { transform: none; box-shadow: 0 5px 0 #5a839a; }
     }
     .choice-btn.wrong { background-color: #dddddd; border-color: #767676; color: #444444; box-shadow: none; }

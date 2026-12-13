@@ -363,10 +363,11 @@
     <div class="settings-bar">
       <button id="sound-btn" class="sound-toggle on" onclick="toggleSound()" aria-label="おと">volume_up</button>
       <div class="q-count-wrapper">
-        <select class="q-count-select" id="q-count" aria-label="もんだいすう">
-          <option value="10">10もん</option>
+        <select class="q-count-select" id="q-count" aria-label="もんだいすう" onchange="AppState.preferredQuestionCount = this.value">
+          <option value="10" selected>10もん</option>
           <option value="20">20もん</option>
-          <option value="all" selected>ぜんぶ</option>
+          <option value="30">30もん</option>
+          <option value="all">45もん（ぜんぶ）</option>
         </select>
       </div>
     </div>
@@ -451,7 +452,8 @@
       isFirstAttempt: true,
       playMode: 'normal',
       timerInterval: null,
-      isSoundOn: true
+      isSoundOn: true,
+      preferredQuestionCount: '10'
     };
 
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -562,6 +564,7 @@
       
       const weakQ = JSON.parse(localStorage.getItem('weakQuestions') || '[]');
       document.getElementById('weak-badge').innerText = weakQ.length;
+      updateQuestionCountOptions(mode === 'weak' ? weakQ.length : getQuestionBank(mode).length);
 
       if (mode === 'weak') {
         document.getElementById('best-time-display').innerText = '--:--';
@@ -595,46 +598,58 @@
       showScreen('start-screen');
     }
 
-    function generateAllQuestions() {
-      let questions = [];
-      const mode = document.getElementById('mode').value;
-      const qCountSetting = document.getElementById('q-count').value;
-      
-      if (mode === 'weak') {
-        questions = JSON.parse(localStorage.getItem('weakQuestions') || '[]');
-        if (questions.length === 0) {
-          alert("もういちど れんしゅうする もんだいは まだないよ！ はなまるです！");
-          selectMode('add1');
-          return false;
-        }
-      } else {
-        if (mode === 'add1') {
-          for (let i = 1; i <= 9; i++) {
-            for (let j = 1; j <= 9; j++) {
-              if (i + j <= 10) questions.push({ qStr: `${i} + ${j}`, ans: i + j });
-            }
-          }
-        } else if (mode === 'add2') {
-          for (let i = 2; i <= 9; i++) {
-            for (let j = 2; j <= 9; j++) {
-              if (i + j >= 11) questions.push({ qStr: `${i} + ${j}`, ans: i + j });
-            }
-          }
-        } else if (mode === 'sub1') {
+    function updateQuestionCountOptions(total) {
+      const select = document.getElementById('q-count');
+      const options = [10, 20, 30]
+        .filter(count => count < total)
+        .map(count => new Option(`${count}もん`, String(count)));
+      options.push(new Option(total > 0 ? `${total}もん（ぜんぶ）` : '0もん', 'all'));
+      select.replaceChildren(...options);
+      const preferred = AppState.preferredQuestionCount;
+      select.value = options.some(option => option.value === preferred) ? preferred : 'all';
+    }
+
+    function getQuestionBank(mode) {
+      const questions = [];
+      if (mode === 'weak') return JSON.parse(localStorage.getItem('weakQuestions') || '[]');
+      if (mode === 'add1') {
+        for (let i = 1; i <= 9; i++) {
           for (let j = 1; j <= 9; j++) {
-            for (let i = j + 1; i <= 10; i++) {
+            if (i + j <= 10) questions.push({ qStr: `${i} + ${j}`, ans: i + j });
+          }
+        }
+      } else if (mode === 'add2') {
+        for (let i = 2; i <= 9; i++) {
+          for (let j = 2; j <= 9; j++) {
+            if (i + j >= 11) questions.push({ qStr: `${i} + ${j}`, ans: i + j });
+          }
+        }
+      } else if (mode === 'sub1') {
+        for (let j = 1; j <= 9; j++) {
+          for (let i = j + 1; i <= 10; i++) {
+            questions.push({ qStr: `${i} - ${j}`, ans: i - j });
+          }
+        }
+      } else if (mode === 'sub2') {
+        for (let j = 2; j <= 9; j++) {
+          for (let i = 11; i <= 18; i++) {
+            if (i - j >= 1 && i - j <= 9 && (i % 10 < j)) {
               questions.push({ qStr: `${i} - ${j}`, ans: i - j });
             }
           }
-        } else if (mode === 'sub2') {
-          for (let j = 2; j <= 9; j++) {
-            for (let i = 11; i <= 18; i++) {
-              if (i - j >= 1 && i - j <= 9 && (i % 10 < j)) {
-                questions.push({ qStr: `${i} - ${j}`, ans: i - j });
-              }
-            }
-          }
         }
+      }
+      return questions;
+    }
+
+    function generateAllQuestions() {
+      let questions = getQuestionBank(document.getElementById('mode').value);
+      const qCountSetting = document.getElementById('q-count').value;
+
+      if (questions.length === 0) {
+        alert("もういちど れんしゅうする もんだいは まだないよ！ はなまるです！");
+        selectMode('add1');
+        return false;
       }
 
       questions.sort(() => Math.random() - 0.5);

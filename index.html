@@ -252,9 +252,9 @@
       width: calc(100% - 24px); max-width: 340px; margin-bottom: 15px;
     }
     .choice-btn {
-      font-family: inherit; background-color: #dce2ea; color: #222222;
-      font-weight: bold; border: 2px solid #788698; border-radius: 10px; cursor: pointer;
-      box-shadow: 0 4px 0 #788698; touch-action: manipulation;
+      font-family: inherit; background-color: #c8efd9; color: #171717;
+      font-weight: bold; border: 2px solid #42715b; border-radius: 10px; cursor: pointer;
+      box-shadow: inset 0 2px 0 #e6f8ed, 0 5px 0 #37604d; touch-action: manipulation;
       display: flex; justify-content: center; align-items: center;
       height: clamp(60px, 10svh, 76px); font-size: 2.15rem;
       transition: background-color 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease;
@@ -271,12 +271,13 @@
       .choices-container { --choice-gap: 8px; }
     }
     .choice-btn:active {
-      background-color: #c4cfdd; transform: translateY(3px); box-shadow: 0 1px 0 #788698;
+      background-color: #a8dabb; transform: translateY(4px); box-shadow: 0 1px 0 #37604d;
     }
     @media (prefers-reduced-motion: reduce) {
       .choice-btn { transition: none; }
+      .choice-btn:active { transform: none; box-shadow: 0 5px 0 #37604d; }
     }
-    .choice-btn.wrong { background-color: #cccccc; color: #555555; box-shadow: none; }
+    .choice-btn.wrong { background-color: #dddddd; border-color: #767676; color: #444444; box-shadow: none; }
     .choice-btn.correct { background-color: #A94300; border-color: #A94300; color: #ffffff; box-shadow: none; }
 
     /* =========================================

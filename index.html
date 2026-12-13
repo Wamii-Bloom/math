@@ -252,12 +252,12 @@
       width: calc(100% - 24px); max-width: 340px; margin-bottom: 15px;
     }
     .choice-btn {
-      font-family: inherit; background-color: #ffffff; color: #222222;
-      font-weight: bold; border: 2px solid #87939f; border-radius: 12px; cursor: pointer;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.15); touch-action: manipulation;
+      font-family: inherit; background-color: #dce2ea; color: #222222;
+      font-weight: bold; border: 2px solid #788698; border-radius: 10px; cursor: pointer;
+      box-shadow: 0 4px 0 #788698; touch-action: manipulation;
       display: flex; justify-content: center; align-items: center;
       height: clamp(60px, 10svh, 76px); font-size: 2.15rem;
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease;
     }
     .choice-btn:first-child {
       grid-column: 1 / -1; justify-self: center;
@@ -270,9 +270,14 @@
       .question { font-size: 3rem; }
       .choices-container { --choice-gap: 8px; }
     }
-    .choice-btn:active { transform: scale(0.93); }
+    .choice-btn:active {
+      background-color: #c4cfdd; transform: translateY(3px); box-shadow: 0 1px 0 #788698;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .choice-btn { transition: none; }
+    }
     .choice-btn.wrong { background-color: #cccccc; color: #555555; box-shadow: none; }
-    .choice-btn.correct { background-color: #A94300; border-color: #A94300; color: #ffffff; }
+    .choice-btn.correct { background-color: #A94300; border-color: #A94300; color: #ffffff; box-shadow: none; }
 
     /* =========================================
        ボタン共通・結果画面・アニメーション

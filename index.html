@@ -240,11 +240,22 @@
       font-size: 3.8rem; letter-spacing: 4px; color: #222222; z-index: 2;
     }
     
-    .maru-mark, .batsu-mark {
+    .maru-mark {
+      position: absolute; left: 50%; top: 50%; width: 130px; height: 130px;
+      box-sizing: border-box; border: 7px solid #247cad; border-radius: 50%;
+      font-size: 0; opacity: 0; pointer-events: none; z-index: 1;
+      transform: translate(-50%, -50%) scale(0.85);
+      transition: opacity 0.12s ease-out, transform 0.12s ease-out;
+    }
+    .maru-mark.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .flashcard:has(.maru-mark.show) .question {
+      text-shadow: -2px 0 white, 2px 0 white, 0 -2px white, 0 2px white;
+    }
+    .batsu-mark {
       font-family: inherit; position: absolute; font-size: 8rem; opacity: 0;
       pointer-events: none; transition: opacity 0.2s ease-in-out; z-index: 3;
     }
-    .maru-mark.show, .batsu-mark.show { opacity: 0.85; }
+    .batsu-mark.show { opacity: 0.85; }
 
     .choices-container {
       --choice-gap: 10px;
@@ -252,13 +263,18 @@
       width: calc(100% - 24px); max-width: 340px; margin-bottom: 15px;
     }
     .choice-btn {
-      font-family: inherit; background-color: #c8efd9; color: #171717;
-      font-weight: bold; border: 2px solid #42715b; border-radius: 10px; cursor: pointer;
-      box-shadow: inset 0 2px 0 #e6f8ed, 0 5px 0 #37604d; touch-action: manipulation;
+      position: relative; font-family: inherit; background-color: #d2ecf8; color: #1a2024;
+      font-weight: bold; border: 2px solid #487189; border-radius: 19px; cursor: pointer;
+      box-shadow: 0 5px 0 #5a839a; touch-action: manipulation;
       display: flex; justify-content: center; align-items: center;
       height: clamp(60px, 10svh, 76px); font-size: 2.15rem;
       transition: background-color 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease;
     }
+    .choice-btn:not(:disabled)::before {
+      content: ''; position: absolute; top: 6px; left: 25%; width: 50%; height: 3px;
+      border-radius: 3px; background-color: #edf8fc; pointer-events: none;
+    }
+    .choice-btn:disabled { cursor: default; opacity: 1; }
     .choice-btn:first-child {
       grid-column: 1 / -1; justify-self: center;
       width: calc((100% - 2 * var(--choice-gap)) / 3);
@@ -267,18 +283,20 @@
     @media (max-height: 620px) {
       .top-bar { margin-bottom: 10px; }
       .flashcard { height: 110px; margin-bottom: 14px; }
+      .maru-mark { width: 98px; height: 98px; border-width: 6px; }
       .question { font-size: 3rem; }
       .choices-container { --choice-gap: 8px; }
     }
-    .choice-btn:active {
-      background-color: #a8dabb; transform: translateY(4px); box-shadow: 0 1px 0 #37604d;
+    .choice-btn:not(:disabled):active {
+      background-color: #bde1f2; transform: translateY(4px); box-shadow: 0 1px 0 #5a839a;
     }
     @media (prefers-reduced-motion: reduce) {
-      .choice-btn { transition: none; }
-      .choice-btn:active { transform: none; box-shadow: 0 5px 0 #37604d; }
+      .choice-btn, .maru-mark { transition: none; }
+      .maru-mark { transform: translate(-50%, -50%) scale(1); }
+      .choice-btn:not(:disabled):active { transform: none; box-shadow: 0 5px 0 #5a839a; }
     }
     .choice-btn.wrong { background-color: #dddddd; border-color: #767676; color: #444444; box-shadow: none; }
-    .choice-btn.correct { background-color: #A94300; border-color: #A94300; color: #ffffff; box-shadow: none; }
+    .choice-btn.correct { background-color: #a9d6ed; border-color: #386b88; color: #1a2024; box-shadow: none; }
 
     /* =========================================
        ボタン共通・結果画面・アニメーション
@@ -706,7 +724,7 @@
     }
 
     function handleChoice(btn, selectedNumber, q) {
-      if (AppState.isAnswered) return; 
+      if (AppState.isAnswered || btn.disabled) return; 
 
       const batsu = document.getElementById('batsu-mark');
       const mode = document.getElementById('mode').value;
@@ -720,6 +738,7 @@
         playSound('correct');
 
         document.querySelectorAll('.choice-btn').forEach(b => {
+          b.disabled = true;
           if (b !== btn) b.classList.add('wrong');
         });
 
@@ -748,10 +767,13 @@
             }
           }
         }
+        btn.disabled = true;
         btn.classList.add('wrong');
-        btn.style.transform = 'translateX(-5px)';
-        setTimeout(() => btn.style.transform = 'translateX(5px)', 100);
-        setTimeout(() => btn.style.transform = 'translateX(0)', 200);
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          btn.style.transform = 'translateX(-5px)';
+          setTimeout(() => btn.style.transform = 'translateX(5px)', 100);
+          setTimeout(() => btn.style.transform = 'translateX(0)', 200);
+        }
       }
     }
 
